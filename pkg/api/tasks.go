@@ -11,6 +11,11 @@ type TasksResp struct {
 }
 
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, "Метод не разрешен", http.StatusMethodNotAllowed)
+		return
+	}
+
 	search := r.FormValue("search")
 
 	var (
@@ -25,7 +30,7 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 

@@ -23,14 +23,29 @@ func Init(dbFile string) error {
 		return err
 	}
 
-	if err := database.Ping(); err != nil {
+	ok := false
+	defer func() {
+		if !ok {
+			_ = database.Close()
+		}
+	}()
+
+	if err = database.Ping(); err != nil {
 		return err
 	}
 
-	if _, err := database.Exec(schema); err != nil {
+	if _, err = database.Exec(schema); err != nil {
 		return err
 	}
 
 	DB = database
+	ok = true
+	return nil
+}
+
+func Close() error {
+	if DB != nil {
+		return DB.Close()
+	}
 	return nil
 }

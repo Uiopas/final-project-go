@@ -33,6 +33,9 @@ func makeJWT(password string) (string, error) {
 
 func validJWT(tokenString, password string) bool {
 	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (any, error) {
+		if token.Method != jwt.SigningMethodHS256 {
+			return nil, jwt.ErrTokenSignatureInvalid
+		}
 		return []byte(password), nil
 	})
 	if err != nil {
@@ -53,7 +56,7 @@ func auth(next http.HandlerFunc) http.HandlerFunc {
 		if pass != "" {
 			cookie, err := r.Cookie("token")
 			if err != nil || !validJWT(cookie.Value, pass) {
-				http.Error(w, "Authentification required", http.StatusUnauthorized)
+				writeError(w, "Требуется аутентификация", http.StatusUnauthorized)
 				return
 			}
 		}

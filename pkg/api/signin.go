@@ -16,13 +16,13 @@ type SigninResponse struct {
 
 func signinHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		w.WriteHeader(http.StatusMethodNotAllowed)
+		writeError(w, "Метод не разрешен", http.StatusMethodNotAllowed)
 		return
 	}
 
 	var req SigninRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, SigninResponse{Error: "Неверный пароль"})
+		writeJSONStatus(w, http.StatusBadRequest, SigninResponse{Error: "Неверный пароль"})
 		return
 	}
 
@@ -31,7 +31,7 @@ func signinHandler(w http.ResponseWriter, r *http.Request) {
 	if pass == "" {
 		token, err := makeJWT("")
 		if err != nil {
-			writeJSON(w, SigninResponse{Error: err.Error()})
+			writeJSONStatus(w, http.StatusInternalServerError, SigninResponse{Error: err.Error()})
 			return
 		}
 		writeJSON(w, SigninResponse{Token: token})
@@ -39,13 +39,13 @@ func signinHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if req.Password != pass {
-		writeJSON(w, SigninResponse{Error: "Неверный пароль"})
+		writeJSONStatus(w, http.StatusUnauthorized, SigninResponse{Error: "Неверный пароль"})
 		return
 	}
 
 	token, err := makeJWT(pass)
 	if err != nil {
-		writeJSON(w, SigninResponse{Error: err.Error()})
+		writeJSONStatus(w, http.StatusInternalServerError, SigninResponse{Error: err.Error()})
 		return
 	}
 
